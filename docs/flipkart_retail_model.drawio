@@ -1,0 +1,90 @@
+<mxfile host="app.diagrams.net" agent="flipkart-retail-poc" version="24.7.7">
+  <diagram id="flipkart-star" name="Flipkart Retail — Star Schema">
+    <mxGraphModel dx="1600" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- ===================== SOURCE ===================== -->
+        <mxCell id="src_title" value="SOURCE (Bronze / Silver) — grain: 1 row per product listing" style="text;html=1;align=left;fontStyle=1;fontSize=13;fontColor=#5A5A5A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="520" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="src_raw" value="&lt;b&gt;silver.product_listing&lt;/b&gt;&#10;&lt;i&gt;grain: product_id (80,000 rows)&lt;/i&gt;&#10;────────────────────────&#10;PK  product_id&#10;    product_name&#10;    category            → dim_category&#10;    brand               → dim_brand&#10;    seller              → dim_seller&#10;    seller_city         → dim_location&#10;    listing_date        → dim_date&#10;    price  discount_percent  final_price&#10;    rating  review_count  product_score&#10;    stock_available  units_sold&#10;    delivery_days  weight_g  shipping_weight_g&#10;    warranty_months  return_policy_days&#10;    color  size  is_returnable&#10;    payment_modes  seller_rating&#10;    +derived: est_revenue, discount_amount,&#10;      sell_through_rate, price_band, rating_band" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#f5f5f5;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="40" y="50" width="360" height="330" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== FACT ===================== -->
+        <mxCell id="fact" value="&lt;b&gt;gold.fct_product_listing&lt;/b&gt;&#10;&lt;i&gt;GRAIN: one row per product listing (product_id) — 80,000&lt;/i&gt;&#10;═══════════════════════════════&#10;PK  product_sk            (xxhash64 of product_id)&#10;DD  product_id            (degenerate dimension)&#10;FK  category_sk           → dim_category&#10;FK  brand_sk              → dim_brand&#10;FK  seller_sk             → dim_seller&#10;FK  location_sk           → dim_location&#10;FK  listing_date_sk       → dim_date&#10;      (product_sk also → dim_product 1:1)&#10;───────────  MEASURES  ───────────&#10;+ additive : units_sold, review_count, stock_available,&#10;             est_revenue, est_list_revenue, discount_amount,&#10;             total_inventory_position, listing_count&#10;~ non-add  : price, final_price, discount_percent, rating,&#10;             seller_rating, product_score, delivery_days,&#10;             weight_g, shipping_weight_g, warranty_months,&#10;             return_policy_days, sell_through_rate&#10;× helpers  : rating_x_reviews, finalprice_x_units&#10;flags      : is_returnable, size_is_applicable,&#10;             final_price_matches_calc, price_band, rating_band" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#FFE6CC;strokeColor=#D79B00;" vertex="1" parent="1">
+          <mxGeometry x="600" y="360" width="470" height="400" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== DIMENSIONS ===================== -->
+        <mxCell id="dim_date" value="&lt;b&gt;gold.dim_date&lt;/b&gt;&#10;&lt;i&gt;grain: 1 calendar day&lt;/i&gt;&#10;──────────────&#10;PK  date_sk  (yyyymmdd)&#10;    date, year, quarter, month,&#10;    month_name, year_month,&#10;    week_of_year, day_of_week,&#10;    day_name, is_weekend,&#10;    is_festive_season" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="600" y="60" width="260" height="200" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dim_category" value="&lt;b&gt;gold.dim_category&lt;/b&gt;&#10;&lt;i&gt;grain: 1 category (8)&lt;/i&gt;&#10;──────────────&#10;PK  category_sk&#10;    category_name&#10;    category_group&#10;    is_high_value_category" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="900" y="60" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dim_brand" value="&lt;b&gt;gold.dim_brand&lt;/b&gt;&#10;&lt;i&gt;grain: 1 brand (15)&lt;/i&gt;&#10;──────────────&#10;PK  brand_sk&#10;    brand_name&#10;    brand_segment&#10;    brand_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="60" width="240" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dim_seller" value="&lt;b&gt;gold.dim_seller&lt;/b&gt;&#10;&lt;i&gt;grain: 1 seller (8)&lt;/i&gt;&#10;──────────────&#10;PK  seller_sk&#10;    seller_name" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="360" width="240" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dim_location" value="&lt;b&gt;gold.dim_location&lt;/b&gt;&#10;&lt;i&gt;grain: 1 seller city (8)&lt;/i&gt;&#10;──────────────&#10;PK  location_sk&#10;    city&#10;    region&#10;    city_tier" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="1200" y="500" width="240" height="130" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dim_product" value="&lt;b&gt;gold.dim_product&lt;/b&gt;&#10;&lt;i&gt;grain: 1 product listing (80,000) — 1:1 with fact&lt;/i&gt;&#10;────────────────────────&#10;PK  product_sk&#10;NK  product_id&#10;    product_name, color, size, size_is_applicable&#10;    weight_g, shipping_weight_g&#10;    warranty_months, has_warranty&#10;    return_policy_days, is_returnable&#10;    price_band, rating_band&#10;    payment_modes_raw&#10;    listing_date, listing_year, listing_month" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="600" y="820" width="470" height="210" as="geometry" />
+        </mxCell>
+
+        <mxCell id="bridge" value="&lt;b&gt;gold.bridge_listing_payment&lt;/b&gt;&#10;&lt;i&gt;grain: 1 row per (product_sk, payment_mode_sk) ≈ 180,000&lt;/i&gt;&#10;────────────────────────&#10;FK  product_sk        → fct_product_listing / dim_product&#10;FK  payment_mode_sk   → dim_payment_mode&#10;DD  product_id, payment_mode&#10;    payment_weight  (= 1 / #modes on the listing)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#D5E8D4;strokeColor=#82B366;" vertex="1" parent="1">
+          <mxGeometry x="120" y="560" width="400" height="150" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dim_payment" value="&lt;b&gt;gold.dim_payment_mode&lt;/b&gt;&#10;&lt;i&gt;grain: 1 payment method (4)&lt;/i&gt;&#10;──────────────&#10;PK  payment_mode_sk&#10;    payment_mode&#10;    payment_mode_group&#10;    is_prepaid" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=8;spacingTop=6;fontFamily=Courier New;fontSize=11;fillColor=#DAE8FC;strokeColor=#6C8EBF;" vertex="1" parent="1">
+          <mxGeometry x="120" y="780" width="260" height="130" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== GOLD AGGREGATES (BI serving) ===================== -->
+        <mxCell id="agg_title" value="BI AGGREGATES (dashboard-serving) — built FROM fct_product_listing + dims" style="text;html=1;align=left;fontStyle=1;fontSize=12;fontColor=#5A5A5A;" vertex="1" parent="1">
+          <mxGeometry x="600" y="1050" width="640" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ===================== EDGES: fact → dims ===================== -->
+        <mxCell id="e_date" style="endArrow=open;html=1;endFill=0;strokeColor=#6C8EBF;exitX=0.5;exitY=0;entryX=0.5;entryY=1;" edge="1" parent="1" source="fact" target="dim_date">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_cat" style="endArrow=open;html=1;endFill=0;strokeColor=#6C8EBF;" edge="1" parent="1" source="fact" target="dim_category">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_brand" style="endArrow=open;html=1;endFill=0;strokeColor=#6C8EBF;" edge="1" parent="1" source="fact" target="dim_brand">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_seller" style="endArrow=open;html=1;endFill=0;strokeColor=#6C8EBF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="fact" target="dim_seller">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_loc" style="endArrow=open;html=1;endFill=0;strokeColor=#6C8EBF;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="fact" target="dim_location">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_prod" style="endArrow=open;html=1;endFill=0;strokeColor=#6C8EBF;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="fact" target="dim_product">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bridge_prod" style="endArrow=open;html=1;endFill=0;strokeColor=#82B366;" edge="1" parent="1" source="bridge" target="dim_product">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bridge_pay" style="endArrow=open;html=1;endFill=0;strokeColor=#82B366;" edge="1" parent="1" source="bridge" target="dim_payment">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_src_fact" value="Silver → Gold load (03/04)" style="endArrow=block;html=1;dashed=1;strokeColor=#999999;" edge="1" parent="1" source="src_raw" target="fact">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

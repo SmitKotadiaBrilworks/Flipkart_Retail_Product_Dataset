@@ -1,0 +1,349 @@
+{
+  "datasets": [
+    {
+      "name": "ds_kpi_overview",
+      "displayName": "KPI Overview (grain: whole catalog)",
+      "queryLines": [
+        "SELECT * FROM flipkart_retail.gold.agg_kpi_overview"
+      ]
+    },
+    {
+      "name": "ds_monthly_trend",
+      "displayName": "Monthly listing trend (grain: month x category)",
+      "queryLines": [
+        "SELECT year_month, category_name, listings_added, units_sold, est_revenue, avg_selling_price, avg_discount_percent\n",
+        "FROM flipkart_retail.gold.agg_monthly_listing_trend ORDER BY year_month"
+      ]
+    },
+    {
+      "name": "ds_category",
+      "displayName": "Category performance (grain: category)",
+      "queryLines": [
+        "SELECT * FROM flipkart_retail.gold.agg_category_performance ORDER BY est_revenue DESC"
+      ]
+    },
+    {
+      "name": "ds_brand_category",
+      "displayName": "Brand x Category performance (grain: brand x category)",
+      "queryLines": [
+        "SELECT * FROM flipkart_retail.gold.agg_brand_category_performance"
+      ]
+    },
+    {
+      "name": "ds_seller_city",
+      "displayName": "Seller x City performance (grain: seller x city)",
+      "queryLines": [
+        "SELECT * FROM flipkart_retail.gold.agg_seller_city_performance"
+      ]
+    },
+    {
+      "name": "ds_price_band",
+      "displayName": "Price band performance (grain: price_band x category)",
+      "queryLines": [
+        "SELECT * FROM flipkart_retail.gold.agg_price_band_performance ORDER BY price_band"
+      ]
+    },
+    {
+      "name": "ds_payment_mode",
+      "displayName": "Payment mode performance (grain: payment method)",
+      "queryLines": [
+        "SELECT * FROM flipkart_retail.gold.agg_payment_mode_performance ORDER BY revenue_share_weighted DESC"
+      ]
+    },
+    {
+      "name": "ds_discount_elasticity",
+      "displayName": "Discount elasticity (grain: discount %)",
+      "queryLines": [
+        "SELECT discount_percent, COUNT(*) AS listings, ROUND(AVG(units_sold),0) AS avg_units_sold,\n",
+        "       ROUND(AVG(final_price),0) AS avg_selling_price,\n",
+        "       ROUND(SUM(rating_x_reviews)/NULLIF(SUM(review_count),0),2) AS wtd_avg_rating\n",
+        "FROM flipkart_retail.gold.fct_product_listing GROUP BY discount_percent ORDER BY discount_percent"
+      ]
+    },
+    {
+      "name": "ds_delivery_sla",
+      "displayName": "Delivery SLA distribution (grain: delivery_days)",
+      "queryLines": [
+        "SELECT delivery_days, COUNT(*) AS listings FROM flipkart_retail.gold.fct_product_listing\n",
+        "GROUP BY delivery_days ORDER BY delivery_days"
+      ]
+    },
+    {
+      "name": "ds_dq",
+      "displayName": "Data quality checks (grain: check)",
+      "queryLines": [
+        "SELECT check_name, layer, blocking, passed, detail, run_at FROM flipkart_retail.gold.dq_check_results ORDER BY passed, layer"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "page_overview",
+      "displayName": "1 · Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_listings",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_kpi_overview", "fields": [{"name": "total_listings", "expression": "`total_listings`"}], "disaggregated": true}}],
+            "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": "total_listings", "displayName": "Total Listings"}}}
+          },
+          "position": {"x": 0, "y": 0, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi_revenue",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_kpi_overview", "fields": [{"name": "total_est_revenue", "expression": "`total_est_revenue`"}], "disaggregated": true}}],
+            "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": "total_est_revenue", "displayName": "Est. Revenue (₹)", "format": {"type": "number-compact"}}}}
+          },
+          "position": {"x": 2, "y": 0, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi_units",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_kpi_overview", "fields": [{"name": "total_units_sold", "expression": "`total_units_sold`"}], "disaggregated": true}}],
+            "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": "total_units_sold", "displayName": "Units Sold", "format": {"type": "number-compact"}}}}
+          },
+          "position": {"x": 4, "y": 0, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi_rating",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_kpi_overview", "fields": [{"name": "wtd_avg_rating", "expression": "`wtd_avg_rating`"}], "disaggregated": true}}],
+            "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": "wtd_avg_rating", "displayName": "Wtd Avg Rating"}}}
+          },
+          "position": {"x": 6, "y": 0, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi_discount",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_kpi_overview", "fields": [{"name": "avg_discount_percent", "expression": "`avg_discount_percent`"}], "disaggregated": true}}],
+            "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": "avg_discount_percent", "displayName": "Avg Discount %"}}}
+          },
+          "position": {"x": 8, "y": 0, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "kpi_sellthrough",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_kpi_overview", "fields": [{"name": "overall_sell_through_rate", "expression": "`overall_sell_through_rate`"}], "disaggregated": true}}],
+            "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": "overall_sell_through_rate", "displayName": "Sell-through Rate"}}}
+          },
+          "position": {"x": 10, "y": 0, "width": 2, "height": 3}
+        },
+        {
+          "widget": {
+            "name": "trend_listings",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_monthly_trend", "fields": [
+              {"name": "year_month", "expression": "`year_month`"},
+              {"name": "listings_added", "expression": "SUM(`listings_added`)"},
+              {"name": "category_name", "expression": "`category_name`"}
+            ], "disaggregated": false}}],
+            "spec": {"version": 3, "widgetType": "area", "encodings": {
+              "x": {"fieldName": "year_month", "scale": {"type": "temporal"}, "displayName": "Listing month"},
+              "y": {"fieldName": "listings_added", "scale": {"type": "quantitative"}, "displayName": "Listings added"},
+              "color": {"fieldName": "category_name", "scale": {"type": "categorical"}, "displayName": "Category"}
+            }, "frame": {"title": "Catalog growth by category", "showTitle": true}}
+          },
+          "position": {"x": 0, "y": 3, "width": 8, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "cat_revenue_share",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_category", "fields": [
+              {"name": "category_name", "expression": "`category_name`"},
+              {"name": "est_revenue", "expression": "SUM(`est_revenue`)"}
+            ], "disaggregated": false}}],
+            "spec": {"version": 3, "widgetType": "pie", "encodings": {
+              "angle": {"fieldName": "est_revenue", "scale": {"type": "quantitative"}, "displayName": "Est. revenue"},
+              "color": {"fieldName": "category_name", "scale": {"type": "categorical"}, "displayName": "Category"}
+            }, "frame": {"title": "Revenue mix by category", "showTitle": true}}
+          },
+          "position": {"x": 8, "y": 3, "width": 4, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "cat_table",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_category", "fields": [
+              {"name": "category_name", "expression": "`category_name`"},
+              {"name": "listings", "expression": "`listings`"},
+              {"name": "units_sold", "expression": "`units_sold`"},
+              {"name": "est_revenue", "expression": "`est_revenue`"},
+              {"name": "pct_of_total_revenue", "expression": "`pct_of_total_revenue`"},
+              {"name": "wtd_avg_rating", "expression": "`wtd_avg_rating`"},
+              {"name": "avg_discount_percent", "expression": "`avg_discount_percent`"},
+              {"name": "sell_through_rate", "expression": "`sell_through_rate`"}
+            ], "disaggregated": true}}],
+            "spec": {"version": 1, "widgetType": "table", "encodings": {"columns": [
+              {"fieldName": "category_name", "title": "Category"},
+              {"fieldName": "listings", "title": "Listings"},
+              {"fieldName": "units_sold", "title": "Units sold"},
+              {"fieldName": "est_revenue", "title": "Est. revenue"},
+              {"fieldName": "pct_of_total_revenue", "title": "% of revenue"},
+              {"fieldName": "wtd_avg_rating", "title": "Wtd rating"},
+              {"fieldName": "avg_discount_percent", "title": "Avg disc %"},
+              {"fieldName": "sell_through_rate", "title": "Sell-through"}
+            ]}, "frame": {"title": "Category scorecard", "showTitle": true}}
+          },
+          "position": {"x": 0, "y": 10, "width": 12, "height": 8}
+        }
+      ]
+    },
+    {
+      "name": "page_brand_seller",
+      "displayName": "2 · Brand, Seller & Geography",
+      "layout": [
+        {
+          "widget": {
+            "name": "brand_leaderboard",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_brand_category", "fields": [
+              {"name": "brand_name", "expression": "`brand_name`"},
+              {"name": "est_revenue", "expression": "SUM(`est_revenue`)"}
+            ], "disaggregated": false}}],
+            "spec": {"version": 3, "widgetType": "bar", "encodings": {
+              "x": {"fieldName": "est_revenue", "scale": {"type": "quantitative"}, "displayName": "Est. revenue"},
+              "y": {"fieldName": "brand_name", "scale": {"type": "categorical"}, "displayName": "Brand"}
+            }, "frame": {"title": "Brand revenue leaderboard", "showTitle": true}}
+          },
+          "position": {"x": 0, "y": 0, "width": 6, "height": 8}
+        },
+        {
+          "widget": {
+            "name": "brand_cat_heatmap",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_brand_category", "fields": [
+              {"name": "brand_name", "expression": "`brand_name`"},
+              {"name": "category_name", "expression": "`category_name`"},
+              {"name": "est_revenue", "expression": "SUM(`est_revenue`)"}
+            ], "disaggregated": false}}],
+            "spec": {"version": 3, "widgetType": "heatmap", "encodings": {
+              "x": {"fieldName": "category_name", "scale": {"type": "categorical"}, "displayName": "Category"},
+              "y": {"fieldName": "brand_name", "scale": {"type": "categorical"}, "displayName": "Brand"},
+              "color": {"fieldName": "est_revenue", "scale": {"type": "quantitative"}, "displayName": "Est. revenue"}
+            }, "frame": {"title": "Brand x Category revenue matrix", "showTitle": true}}
+          },
+          "position": {"x": 6, "y": 0, "width": 6, "height": 8}
+        },
+        {
+          "widget": {
+            "name": "seller_table",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_seller_city", "fields": [
+              {"name": "seller_name", "expression": "`seller_name`"},
+              {"name": "listings", "expression": "SUM(`listings`)"},
+              {"name": "units_sold", "expression": "SUM(`units_sold`)"},
+              {"name": "est_revenue", "expression": "SUM(`est_revenue`)"},
+              {"name": "avg_seller_rating", "expression": "AVG(`avg_seller_rating`)"},
+              {"name": "avg_delivery_days", "expression": "AVG(`avg_delivery_days`)"}
+            ], "disaggregated": false}}],
+            "spec": {"version": 1, "widgetType": "table", "encodings": {"columns": [
+              {"fieldName": "seller_name", "title": "Seller"},
+              {"fieldName": "listings", "title": "Listings"},
+              {"fieldName": "units_sold", "title": "Units sold"},
+              {"fieldName": "est_revenue", "title": "Est. revenue"},
+              {"fieldName": "avg_seller_rating", "title": "Avg seller rating"},
+              {"fieldName": "avg_delivery_days", "title": "Avg delivery days"}
+            ]}, "frame": {"title": "Seller leaderboard", "showTitle": true}}
+          },
+          "position": {"x": 0, "y": 8, "width": 7, "height": 8}
+        },
+        {
+          "widget": {
+            "name": "region_revenue",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_seller_city", "fields": [
+              {"name": "region", "expression": "`region`"},
+              {"name": "est_revenue", "expression": "SUM(`est_revenue`)"}
+            ], "disaggregated": false}}],
+            "spec": {"version": 3, "widgetType": "bar", "encodings": {
+              "x": {"fieldName": "region", "scale": {"type": "categorical"}, "displayName": "Region"},
+              "y": {"fieldName": "est_revenue", "scale": {"type": "quantitative"}, "displayName": "Est. revenue"}
+            }, "frame": {"title": "Revenue by region", "showTitle": true}}
+          },
+          "position": {"x": 7, "y": 8, "width": 5, "height": 8}
+        }
+      ]
+    },
+    {
+      "name": "page_pricing",
+      "displayName": "3 · Pricing, Discount & Fulfilment",
+      "layout": [
+        {
+          "widget": {
+            "name": "discount_elasticity",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_discount_elasticity", "fields": [
+              {"name": "discount_percent", "expression": "`discount_percent`"},
+              {"name": "avg_units_sold", "expression": "`avg_units_sold`"},
+              {"name": "wtd_avg_rating", "expression": "`wtd_avg_rating`"}
+            ], "disaggregated": true}}],
+            "spec": {"version": 3, "widgetType": "line", "encodings": {
+              "x": {"fieldName": "discount_percent", "scale": {"type": "quantitative"}, "displayName": "Discount %"},
+              "y": {"fieldName": "avg_units_sold", "scale": {"type": "quantitative"}, "displayName": "Avg units sold"}
+            }, "frame": {"title": "Discount depth vs avg units sold", "showTitle": true}}
+          },
+          "position": {"x": 0, "y": 0, "width": 6, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "price_band_mix",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_price_band", "fields": [
+              {"name": "price_band", "expression": "`price_band`"},
+              {"name": "est_revenue", "expression": "SUM(`est_revenue`)"},
+              {"name": "listings", "expression": "SUM(`listings`)"}
+            ], "disaggregated": false}}],
+            "spec": {"version": 3, "widgetType": "bar", "encodings": {
+              "x": {"fieldName": "price_band", "scale": {"type": "categorical"}, "displayName": "Price band"},
+              "y": {"fieldName": "est_revenue", "scale": {"type": "quantitative"}, "displayName": "Est. revenue"}
+            }, "frame": {"title": "Revenue by price band", "showTitle": true}}
+          },
+          "position": {"x": 6, "y": 0, "width": 6, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "delivery_sla",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_delivery_sla", "fields": [
+              {"name": "delivery_days", "expression": "`delivery_days`"},
+              {"name": "listings", "expression": "`listings`"}
+            ], "disaggregated": true}}],
+            "spec": {"version": 3, "widgetType": "bar", "encodings": {
+              "x": {"fieldName": "delivery_days", "scale": {"type": "quantitative"}, "displayName": "Delivery days"},
+              "y": {"fieldName": "listings", "scale": {"type": "quantitative"}, "displayName": "Listings"}
+            }, "frame": {"title": "Delivery SLA distribution", "showTitle": true}}
+          },
+          "position": {"x": 0, "y": 7, "width": 6, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "payment_mode",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_payment_mode", "fields": [
+              {"name": "payment_mode", "expression": "`payment_mode`"},
+              {"name": "pct_catalog_coverage", "expression": "`pct_catalog_coverage`"},
+              {"name": "revenue_share_weighted", "expression": "`revenue_share_weighted`"}
+            ], "disaggregated": true}}],
+            "spec": {"version": 1, "widgetType": "table", "encodings": {"columns": [
+              {"fieldName": "payment_mode", "title": "Payment mode"},
+              {"fieldName": "pct_catalog_coverage", "title": "% catalog coverage"},
+              {"fieldName": "revenue_share_weighted", "title": "Weighted revenue share"}
+            ]}, "frame": {"title": "Payment method reach", "showTitle": true}}
+          },
+          "position": {"x": 6, "y": 7, "width": 6, "height": 7}
+        },
+        {
+          "widget": {
+            "name": "dq_table",
+            "queries": [{"name": "q", "query": {"datasetName": "ds_dq", "fields": [
+              {"name": "check_name", "expression": "`check_name`"},
+              {"name": "layer", "expression": "`layer`"},
+              {"name": "blocking", "expression": "`blocking`"},
+              {"name": "passed", "expression": "`passed`"},
+              {"name": "detail", "expression": "`detail`"}
+            ], "disaggregated": true}}],
+            "spec": {"version": 1, "widgetType": "table", "encodings": {"columns": [
+              {"fieldName": "check_name", "title": "Check"},
+              {"fieldName": "layer", "title": "Layer"},
+              {"fieldName": "blocking", "title": "Blocking"},
+              {"fieldName": "passed", "title": "Passed"},
+              {"fieldName": "detail", "title": "Detail"}
+            ]}, "frame": {"title": "Data-quality gate", "showTitle": true}}
+          },
+          "position": {"x": 0, "y": 14, "width": 12, "height": 7}
+        }
+      ]
+    }
+  ]
+}

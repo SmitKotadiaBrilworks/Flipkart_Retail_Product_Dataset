@@ -1,0 +1,67 @@
+{
+  "name": "flipkart_retail_poc_pipeline",
+  "tags": {"project": "flipkart-retail-poc", "owner": "data-engineering"},
+  "max_concurrent_runs": 1,
+  "timeout_seconds": 3600,
+  "schedule": {
+    "quartz_cron_expression": "0 0 2 * * ?",
+    "timezone_id": "Asia/Kolkata",
+    "pause_status": "PAUSED"
+  },
+  "email_notifications": {"on_failure": ["soham.p@brilworks.com"]},
+  "job_clusters": [
+    {
+      "job_cluster_key": "poc_cluster",
+      "new_cluster": {
+        "spark_version": "15.4.x-scala2.12",
+        "node_type_id": "Standard_DS3_v2",
+        "num_workers": 1,
+        "data_security_mode": "SINGLE_USER",
+        "spark_conf": {"spark.databricks.delta.optimizeWrite.enabled": "true"}
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "task_key": "00_setup",
+      "job_cluster_key": "poc_cluster",
+      "notebook_task": {"notebook_path": "/Repos/flipkart-retail-poc/databricks/notebooks/00_setup"}
+    },
+    {
+      "task_key": "01_bronze_ingest",
+      "depends_on": [{"task_key": "00_setup"}],
+      "job_cluster_key": "poc_cluster",
+      "notebook_task": {"notebook_path": "/Repos/flipkart-retail-poc/databricks/notebooks/01_bronze_ingest"}
+    },
+    {
+      "task_key": "02_silver_transform",
+      "depends_on": [{"task_key": "01_bronze_ingest"}],
+      "job_cluster_key": "poc_cluster",
+      "notebook_task": {"notebook_path": "/Repos/flipkart-retail-poc/databricks/notebooks/02_silver_transform"}
+    },
+    {
+      "task_key": "03_gold_dimensions",
+      "depends_on": [{"task_key": "02_silver_transform"}],
+      "job_cluster_key": "poc_cluster",
+      "notebook_task": {"notebook_path": "/Repos/flipkart-retail-poc/databricks/notebooks/03_gold_dimensions"}
+    },
+    {
+      "task_key": "04_gold_fact",
+      "depends_on": [{"task_key": "03_gold_dimensions"}],
+      "job_cluster_key": "poc_cluster",
+      "notebook_task": {"notebook_path": "/Repos/flipkart-retail-poc/databricks/notebooks/04_gold_fact"}
+    },
+    {
+      "task_key": "05_gold_aggregates",
+      "depends_on": [{"task_key": "04_gold_fact"}],
+      "job_cluster_key": "poc_cluster",
+      "notebook_task": {"notebook_path": "/Repos/flipkart-retail-poc/databricks/notebooks/05_gold_aggregates"}
+    },
+    {
+      "task_key": "06_data_quality",
+      "depends_on": [{"task_key": "05_gold_aggregates"}],
+      "job_cluster_key": "poc_cluster",
+      "notebook_task": {"notebook_path": "/Repos/flipkart-retail-poc/databricks/notebooks/06_data_quality"}
+    }
+  ]
+}
