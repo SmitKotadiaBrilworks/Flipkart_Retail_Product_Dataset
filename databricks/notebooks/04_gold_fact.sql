@@ -134,7 +134,23 @@ SELECT
   (SELECT COUNT(*) FROM gold.bridge_listing_payment)                          AS bridge_rows;
 
 -- COMMAND ----------
--- MAGIC %md ## (Optional) primary / foreign key constraints — informational in Delta, used by BI tools
+-- MAGIC %md
+-- MAGIC ## (Optional) primary / foreign key constraints — informational in Delta, used by BI tools
+-- MAGIC
+-- MAGIC A Delta/Unity Catalog `PRIMARY KEY` requires its columns to be `NOT NULL`. Columns created
+-- MAGIC by `CREATE TABLE ... AS SELECT` are nullable by default, so we tighten the surrogate keys
+-- MAGIC first. The keys are `xxhash64(...)` values or the `-1` Unknown member — never null — so
+-- MAGIC `SET NOT NULL` validates cleanly.
+
+-- COMMAND ----------
+
+ALTER TABLE gold.dim_category     ALTER COLUMN category_sk     SET NOT NULL;
+ALTER TABLE gold.dim_brand        ALTER COLUMN brand_sk        SET NOT NULL;
+ALTER TABLE gold.dim_seller       ALTER COLUMN seller_sk       SET NOT NULL;
+ALTER TABLE gold.dim_location     ALTER COLUMN location_sk     SET NOT NULL;
+ALTER TABLE gold.dim_date         ALTER COLUMN date_sk         SET NOT NULL;
+ALTER TABLE gold.dim_product      ALTER COLUMN product_sk      SET NOT NULL;
+ALTER TABLE gold.dim_payment_mode ALTER COLUMN payment_mode_sk SET NOT NULL;
 
 -- COMMAND ----------
 
